@@ -7,8 +7,8 @@ DeepSeek Harness 的 ACP 子智能体体验层：基于官方 [`@deepseek-ai/dsh
 ## 安装
 
 ```powershell
-# 锁定版本（推荐）
-dsh plugin --profile <profile> add github:NewSpringWei/dsh-subagent-acp-ui#v0.1.1
+# 锁定版本（推荐；v0.1.2 tag 将在发布时创建）
+dsh plugin --profile <profile> add github:NewSpringWei/dsh-subagent-acp-ui#v0.1.2
 
 # 或跟随 main
 dsh plugin --profile <profile> add github:NewSpringWei/dsh-subagent-acp-ui
@@ -16,7 +16,7 @@ dsh plugin --profile <profile> add github:NewSpringWei/dsh-subagent-acp-ui
 
 装好后重启实例，在「插件 → ACP 子智能体」里配置目标。
 
-> **兼容性**：`0.1.1` 起要求 DSH ≥ `0.2.2-rc.5`（见 `engines.dsh`，peer 依赖同样钉在 `^0.2.2-rc.5`）。仍停留在 `0.2.1-rc.x` 的环境请固定 `#v0.1.0`；从 `0.1.0` 升到 `0.1.1` 需要先把宿主升级到 `0.2.2-rc.5+`。
+> **兼容性**：`0.1.2` 要求 DSH `^0.3.0-rc.2`（见 `engines.dsh`；6 个 `@deepseek-ai/dsh-*` peer 依赖与 `dsh.compatibility.dsh` 同为 `^0.3.0-rc.2`）。本次 `0.1.2` 仅为适配 DSH 新版本、未新增功能（未发布开发版本，上一已发布版本为 `0.1.1`）。更旧的宿主没有已发布的适配版本：`0.3.0-rc.1` 尚无已发布的适配版本；仍在 DSH `0.2.x` 的可继续使用已发布的 `#v0.1.1`，该版本面向 DSH `0.2.2-rc.5` 区间（`engines.dsh` 为 `>=0.2.2-rc.5 <0.3.0`），不适用于 `0.3.0` 宿主。宿主升级到 `0.3.0-rc.2+` 后安装本版本 `0.1.2`；旧插件 `0.1.1` 不能在 `0.3.0` 宿主上加载。
 
 本地开发时用 `file:` 指向 checkout：
 
@@ -42,6 +42,8 @@ dsh plugin --profile <profile> add file:<path-to-plugin>/code
 ```
 
 每个目标需要：可执行文件、ACP 启动参数、该 CLI 已完成登录。`args` / `env` 里可写 `{model}` 占位符，保存时用 `model` 字段展开；`model` 留空则省略该参数。
+
+插件页另有一张入口显示卡片：每个入口（左侧边栏、设置导航）一个实时开关，翻转即生效，没有保存按钮。
 
 ## 提供什么
 
@@ -98,8 +100,8 @@ It does **not** implement any ACP client: each target mounts one official provid
 ### Installation
 
 ```powershell
-# pinned version (recommended)
-dsh plugin --profile <profile> add github:NewSpringWei/dsh-subagent-acp-ui#v0.1.1
+# pinned version (recommended; the v0.1.2 tag will be created on release)
+dsh plugin --profile <profile> add github:NewSpringWei/dsh-subagent-acp-ui#v0.1.2
 
 # or follow main
 dsh plugin --profile <profile> add github:NewSpringWei/dsh-subagent-acp-ui
@@ -107,7 +109,7 @@ dsh plugin --profile <profile> add github:NewSpringWei/dsh-subagent-acp-ui
 
 Restart the instance after installing, then configure targets under "Plugins → ACP Subagents".
 
-> **Compatibility**: since `0.1.1` this plugin requires DSH ≥ `0.2.2-rc.5` (`engines.dsh`; peer dependencies are pinned to `^0.2.2-rc.5` as well). Pin `#v0.1.0` if you are still on `0.2.1-rc.x`; upgrading from `0.1.0` to `0.1.1` requires upgrading the host first.
+> **Compatibility**: `0.1.2` requires DSH `^0.3.0-rc.2` (`engines.dsh`; the six `@deepseek-ai/dsh-*` peer dependencies and `dsh.compatibility.dsh` are `^0.3.0-rc.2` as well). This `0.1.2` release is only a compatibility adaptation for the new DSH version, with no new features (unreleased development version; the last released version is `0.1.1`). No compatible release is available for older hosts: `0.3.0-rc.1` has no published compatible release yet, while DSH `0.2.x` users can continue using the released `#v0.1.1`, which targets the DSH `0.2.2-rc.5` range (`engines.dsh`: `>=0.2.2-rc.5 <0.3.0`) and does not support `0.3.0` hosts. After upgrading the host to `0.3.0-rc.2+`, install this `0.1.2` version; the older `0.1.1` plugin does not load on `0.3.0` hosts.
 
 For local development, point `file:` at the checkout:
 
@@ -134,7 +136,7 @@ Add targets under "Plugins → ACP Subagents" (picking a verified agent auto-fil
 
 Each target needs an executable, ACP launch arguments, and a logged-in CLI. `args` / `env` may contain a `{model}` placeholder that is expanded from the `model` field on save; leave `model` empty to omit that argument.
 
-The plugin also ships an entry-placement card with one live switch per surface (left sidebar, Settings navigation, Plugins tab), so where the plugin appears is configurable without a save button.
+The plugin also ships an entry-placement card with one live switch per surface (left sidebar, Settings navigation), so where the plugin appears is configurable without a save button.
 
 ### What it provides
 
@@ -179,4 +181,3 @@ These are established behaviors of the official provider and are not worked arou
 ### License
 
 [MIT](LICENSE)
-
