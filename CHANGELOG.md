@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.1.4（2026-12-18，未发布开发版本）
+
+版本跟随：适配 DSH `0.3.0-rc.4`，对应上游尖端 `9e7a095561`（`dsh-v0.3.0-rc.4`，相对 rc.3 同步点 `d87fa15ef2` 快进 73 个提交）。本次仅做宿主新版本适配、未新增功能，由上一版本 `0.1.3` 递增为 `0.1.4`。
+
+### 变更
+
+- 版本闸门：`engines.dsh` 与 `dsh.compatibility.dsh` 升级为 `^0.3.0-rc.4`；6 个 `@deepseek-ai/dsh-*` peer 依赖同步为 `^0.3.0-rc.4`；`dependencies.@deepseek-ai/dsh-subagent-acp` 升级到 `0.3.0-rc.4`。
+- `@deepseek-ai/cordis`（`~4.2.0` 区间接受宿主的 `4.2.1`）、`@deepseek-ai/schemastery`（`>=3.18.0 <4`）、`@agentclientprotocol/sdk`（`1.4.0`）与 `engines.node`（`^24.22.3 || >=26.13.1`）保持不变；`lib/index.js`、`lib/probe.js`、`lib/model-args.js`、`lib/targets-tool.js` 业务代码未改。
+- 配置页「兼容性」区的「插件验证版本」显示更新为 `dsh 0.3.0-rc.4`（`lib/client.js` 仅此一字面量变化）。
+- `pnpm-lock.yaml` 重新锁定到 `0.3.0-rc.4`，`node_modules` 实装的直接依赖、6 个 `dsh-*` peer 与传递宿主依赖均解析到 rc.4；`pnpm-workspace.yaml` 追加 27 条 rc.4 `minimumReleaseAgeExclude`（保留 rc.3 历史条目）。
+- 中英文 README 更新安装示例（`#v0.1.4`）与兼容性说明；`market-entry.yml` 保持指向当前已发布的 `v0.1.3` 资产，待 `0.1.4` 正式发布时再更新。
+
+### 兼容性
+
+- 对照 `dsh-v0.3.0-rc.3..dsh-v0.3.0-rc.4`：`@deepseek-ai/dsh-subagent-acp` 仅版本号变化，`src/**` 无改动；ACP SDK 仍为 `1.4.0`。`@deepseek-ai/dsh-subagent` 的 `src/**` 有 exec-host/allowed-hosts 相关调整，但本插件只组合官方 provider 与 `dsh-tool-subagent`，不直接调用这些新接口。
+- rc.4 宿主重做了插件管理已安装工作区与详情页（统一设置/概述页签，新增 `pluginSections`/`plugins.detail.shell`）。本插件使用的 `main`、`sidebar.panellist`、`settings.section`、`plugins.bundle.config`、`plugins.detail.section` 槽位仍有效；`lib/client.js` 无需适配代码，但验证脚本更新了定位新工作区条目的选择器。
+- 本版本仅面向 DSH `^0.3.0-rc.4`。仍停留在 `0.3.0-rc.3` 的宿主继续使用 `#v0.1.3`；`0.3.0-rc.2` 使用 `#v0.1.2`；DSH 0.2.x 使用 `#v0.1.1`。
+
+### 验证
+
+- 静态：`lib/index.js`、`lib/client.js`、`lib/probe.js`、`lib/model-args.js`、`lib/targets-tool.js` 全部通过 `node --check`；包版本、engines、compatibility、peers、运行时依赖与兼容卡字面量均为 rc.4；锁文件实装为 `0.3.0-rc.4`。
+- 实机（上游 checkout 本地构建的 DSH `0.3.0-rc.4`，隔离 `DSH_HOME=.tmp-test/rc4acpui-smoke/home`，独立 profile `rc4acpui`，Windows，Node v24.23.0）：`--dump-config` exit 0、stderr 0 字节，含已启用的 `dsh-subagent-acp-ui` 段；真实 Web GUI + Headless Chrome/CDP **26/26 通过**（启动版本 rc.4、侧栏/主页面/设置入口渲染、新插件工作区进入详情、`plugins.bundle.config` 与 `plugins.detail.section` 兼容卡显示 `dsh 0.3.0-rc.4`、target 删除/新增/保存/自动 probe/测试 verify、两个入口开关实时生效、DOM 与 console 卫生均通过）。
+- HTTP 路由 **24/24**（cookie 同源 200、无凭证 401、跨站/近似同源 403、错误方法 405、presets/refresh/test/probe/verify/未知目标、browse 守卫）；`targets/probe` 工具级 **19/19**（真实 spawn argv/env 展开，未调用真实外部模型）。
+- 宿主环境基线：该隔离环境启动时 stderr 有 `cua-windows (@deepseek-ai/dsh-cua-windows): Error: spawn dotnet ENOENT`（rc.4 新启用的 CUA 检查本机缺少 dotnet）；不含本插件的对照 profile 复现同一告警，且浏览器 console 无异常，确认与 acp-ui 无关。
+- 发布包自检：`dsh-subagent-acp-ui-0.1.4.tgz`（20 个文件）内 `package.json`、`lib/client.js` 均为 rc.4，关键文件与工作树一致。
+- 未覆盖：未调用真实外部 ACP agent 模型（使用本地 ACP fixture）；原生文件选择器完整选择/取消与英文界面未另测。本轮尚未推送、打 `v0.1.4` tag 或更新市场条目。
+
 ## 0.1.3（2026-12-17）
 
 版本跟随：适配 DSH `0.3.0-rc.3`，对应上游尖端 `d87fa15ef2`（`dsh-v0.3.0-rc.3`）。本次仅做宿主新版本适配、未新增功能，按用户决定由上一版本 `0.1.2` 递增为 `0.1.3`。
