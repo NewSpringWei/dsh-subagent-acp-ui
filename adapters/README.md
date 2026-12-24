@@ -16,6 +16,24 @@
 | Kimi Code | 官方安装器 | `kimi` | `acp` 子命令 | `-m/--model <alias>` 全局参数 |
 | MiniMax Code | npm 全局安装 | `cmd /c mcode` | `acp` 子命令 | `-m/--model <provider/model>` 全局参数 |
 
+## 版本与一键升级命令
+
+0.1.5 起，每个带 `versionCommand` 的预设会出现在配置页的「已适配 Agent」清单；带 `upgradeCommand` 的行才有「升级」按钮。两项都是 `{ "command": "...", "args": [...] }`，由宿主直接 spawn（不经 shell），因此需要命令解释器的项显式写 `cmd /c ...`。
+
+| agent | `versionCommand` | `upgradeCommand` | 说明 |
+|---|---|---|---|
+| OpenCode | `opencode --version` | `opencode upgrade` | 自带升级器 |
+| Qoder CLI | `qoderclicn --version` | `qoderclicn update` | 自带更新器；`update --check` 只检查不安装 |
+| MiMo Code | `mimo --version` | `mimo upgrade` | 自带升级器 |
+| CodeBuddy Code | `cmd /c codebuddy --version` | `cmd /c codebuddy update` | ACP `initialize` 不回传 `agentInfo`，版本走 CLI 回退；npm shim 经 `cmd /c` |
+| Kimi Code | `kimi --version` | `kimi upgrade --yes` | `--yes` 跳过确认，供无交互的管理页调用 |
+| MiniMax Code | `cmd /c mcode --version` | `cmd /c mcode update` | ACP 版本走 `agentInfo`，清单版本走 CLI；npm shim 经 `cmd /c` |
+
+- `versionCommand` 是清单读取本机安装版本的命令；目标行上的版本另取自 ACP 握手 `initialize` 的 `agentInfo.version`，该字段协议可选。
+- 版本输出支持 `opencode v2.6.7`、纯 `1.1.78` 等格式，取其中第一个 SemVer；没有 SemVer 时退回第一行文本。未安装（ENOENT）显示「未安装」，命令失败/超时/读不出都显示「版本读取失败」。
+- 升级接口只按预设 `id` 取 `upgradeCommand`，不接受浏览器传来的命令；同一时间只运行一个升级，300 秒超时后杀进程树，stdout/stderr 各保留尾部 16 KB。升级前后各读一次版本，成功后页面自动刷新。
+- 在线清单与内置清单按 `id` **逐字段合并**（旧缓存的条目缺 `versionCommand`/`upgradeCommand` 不会抹掉内置字段）。新增在线 agent 若要出现在清单/支持升级，也要在数据中带上这两个字段；只带 `versionCommand` 时能看版本但不能升级。
+
 ## 安装方式与启动命令
 
 | 安装方式 | PATH 上 | 启动方式 | 启动命令写法 |

@@ -12,6 +12,8 @@
       "install": "npm",
       "installLabel": "npm 全局安装（Node.js 环境）",
       "installNote": "PATH 上是 .cmd shim，插件会自动解析到内部 exe；若升级后 shim 变成 node 脚本形式，改用 cmd /c 启动或浏览选定 exe。",
+      "versionCommand": { "command": "opencode", "args": ["--version"] },
+      "upgradeCommand": { "command": "opencode", "args": ["upgrade"] },
       "summary": "已验证：握手、模型列表、真实测试。模型走 OPENCODE_CONFIG_CONTENT 环境变量。",
       "verifiedAt": "2026-10-24",
       "verifiedVersion": "2.1.4"
@@ -27,6 +29,8 @@
       "install": "installer",
       "installLabel": "官方安装器（安装包）",
       "installNote": "安装包提供真实 .exe，可直接 spawn，路径相对固定。",
+      "versionCommand": { "command": "qoderclicn", "args": ["--version"] },
+      "upgradeCommand": { "command": "qoderclicn", "args": ["update"] },
       "summary": "已验证：握手、模型列表、真实测试。模型走 --model 参数。",
       "verifiedAt": "2026-10-24",
       "verifiedVersion": "1.1.78"
@@ -42,6 +46,8 @@
       "install": "installer",
       "installLabel": "官方安装器（安装包）",
       "installNote": "安装包提供真实 .exe，可直接 spawn；冷启动较慢（约 4.4s）。",
+      "versionCommand": { "command": "mimo", "args": ["--version"] },
+      "upgradeCommand": { "command": "mimo", "args": ["upgrade"] },
       "summary": "已验证：握手、模型列表、真实测试。模型走 MIMOCODE_CONFIG_CONTENT 环境变量。",
       "verifiedAt": "2026-10-24",
       "verifiedVersion": "0.1.15"
@@ -57,6 +63,8 @@
       "install": "npm",
       "installLabel": "npm 全局安装（Node.js 环境）",
       "installNote": "shim 是 node 脚本形式（非 .exe），需经 cmd /c 启动。",
+      "versionCommand": { "command": "cmd", "args": ["/c", "codebuddy", "--version"] },
+      "upgradeCommand": { "command": "cmd", "args": ["/c", "codebuddy", "update"] },
       "summary": "已验证：握手、模型列表、真实测试。模型走 --model 参数。",
       "verifiedAt": "2026-10-26",
       "verifiedVersion": "2.176.0"
@@ -72,6 +80,8 @@
       "install": "installer",
       "installLabel": "官方安装器（安装包）",
       "installNote": "真实 .exe；新装后需重启 DSH 让 PATH 生效。",
+      "versionCommand": { "command": "kimi", "args": ["--version"] },
+      "upgradeCommand": { "command": "kimi", "args": ["upgrade", "--yes"] },
       "summary": "握手、模型列表与真实调用链路已验证。",
       "status": "verified",
       "verifiedAt": "2026-10-26",
@@ -88,6 +98,8 @@
       "install": "npm",
       "installLabel": "npm 全局安装（Node.js 环境）",
       "installNote": "shim 是 node 脚本形式（cli.js），需 cmd /c 启动。",
+      "versionCommand": { "command": "cmd", "args": ["/c", "mcode", "--version"] },
+      "upgradeCommand": { "command": "cmd", "args": ["/c", "mcode", "update"] },
       "summary": "握手、模型列表与真实调用链路已验证。",
       "status": "verified",
       "verifiedAt": "2026-10-26",

@@ -16,7 +16,7 @@ dsh plugin --profile <profile> add github:NewSpringWei/dsh-subagent-acp-ui
 
 装好后重启实例，在「插件 → ACP 子智能体」里配置目标。
 
-> **兼容性**：`0.1.5` 要求 DSH `^0.3.0-rc.5`（见 `engines.dsh`；6 个 `@deepseek-ai/dsh-*` peer 依赖与 `dsh.compatibility.dsh` 同为 `^0.3.0-rc.5`，运行时依赖 `@deepseek-ai/dsh-subagent-acp` 固定 `0.3.0-rc.5`）。本次 `0.1.5` 仅为适配 DSH 新版本、未新增功能。仍在 DSH `0.2.x` 的宿主可继续使用 `#v0.1.1`（面向 DSH `0.2.2-rc.5` 区间，`engines.dsh` 为 `>=0.2.2-rc.5 <0.3.0`）；仍在 `0.3.0-rc.2` 的宿主可继续使用 `#v0.1.2`（面向 `^0.3.0-rc.2`）；`0.3.0-rc.3` 使用 `#v0.1.3`；`0.3.0-rc.4` 使用 `#v0.1.4`。宿主升级到 `0.3.0-rc.5+` 后请安装本版本 `0.1.5`。
+> **兼容性**：`0.1.5` 要求 DSH `^0.3.0-rc.5`（见 `engines.dsh`；6 个 `@deepseek-ai/dsh-*` peer 依赖与 `dsh.compatibility.dsh` 同为 `^0.3.0-rc.5`，运行时依赖 `@deepseek-ai/dsh-subagent-acp` 固定 `0.3.0-rc.5`）。本版本适配 DSH 新版本，并新增已适配 Agent 的实时版本检测与一键升级（见下）。仍在 DSH `0.2.x` 的宿主可继续使用 `#v0.1.1`（面向 DSH `0.2.2-rc.5` 区间，`engines.dsh` 为 `>=0.2.2-rc.5 <0.3.0`）；仍在 `0.3.0-rc.2` 的宿主可继续使用 `#v0.1.2`（面向 `^0.3.0-rc.2`）；`0.3.0-rc.3` 使用 `#v0.1.3`；`0.3.0-rc.4` 使用 `#v0.1.4`。宿主升级到 `0.3.0-rc.5+` 后请安装本版本 `0.1.5`。
 
 本地开发时用 `file:` 指向 checkout：
 
@@ -66,6 +66,14 @@ OpenCode、Qoder CLI、MiMo Code、CodeBuddy Code、Kimi Code、MiniMax Code。
 
 适配记录见 [`adapters/README.md`](adapters/README.md)，预设数据在 [`adapters/agents.json`](adapters/agents.json)。
 
+## 已适配 Agent：版本与一键升级
+
+配置页底部的「已适配 Agent」清单列出所有带版本命令的预设，读取本机安装的 CLI 版本，并可为每项一键升级：
+
+- 版本优先来自 CLI 的 `--version`；目标行上的版本来自 ACP 握手 `initialize` 响应的 `agentInfo.version`（协议可选，未回传时以清单里的 CLI 版本为准，例如 CodeBuddy）。
+- 「升级」调用该 agent 自带的更新命令（命令表见 [`adapters/README.md`](adapters/README.md)），在宿主进程中直接执行。运行期间清单按钮禁用，完成后展示退出码、stdout/stderr 尾部并自动刷新版本。
+- 未安装的 agent 显示「未安装」且不能升级；升级接口只接受清单中的已知 `id` 对应命令，不接受浏览器传入的命令。命令失败或超时会明确提示。
+
 ## 适配清单在线更新
 
 预设数据支持在线更新，加/改 agent **不需要发版**：
@@ -109,7 +117,7 @@ dsh plugin --profile <profile> add github:NewSpringWei/dsh-subagent-acp-ui
 
 Restart the instance after installing, then configure targets under "Plugins → ACP Subagents".
 
-> **Compatibility**: `0.1.5` requires DSH `^0.3.0-rc.5` (`engines.dsh`; the six `@deepseek-ai/dsh-*` peer dependencies and `dsh.compatibility.dsh` are `^0.3.0-rc.5` as well, and the runtime dependency `@deepseek-ai/dsh-subagent-acp` is pinned to `0.3.0-rc.5`). This `0.1.5` release is only a compatibility adaptation for the new DSH version, with no new features. Hosts still on DSH `0.2.x` can continue using `#v0.1.1` (targets the DSH `0.2.2-rc.5` range; `engines.dsh`: `>=0.2.2-rc.5 <0.3.0`), hosts still on `0.3.0-rc.2` can continue using `#v0.1.2` (targets `^0.3.0-rc.2`), `0.3.0-rc.3` hosts can use `#v0.1.3`, and `0.3.0-rc.4` hosts can use `#v0.1.4`. After upgrading the host to `0.3.0-rc.5+`, install this `0.1.5` version.
+> **Compatibility**: `0.1.5` requires DSH `^0.3.0-rc.5` (`engines.dsh`; the six `@deepseek-ai/dsh-*` peer dependencies and `dsh.compatibility.dsh` are `^0.3.0-rc.5` as well, and the runtime dependency `@deepseek-ai/dsh-subagent-acp` is pinned to `0.3.0-rc.5`). This release adapts to the new DSH version and adds live version checks plus one-click upgrades for the adapted agents (below). Hosts still on DSH `0.2.x` can continue using `#v0.1.1` (targets the DSH `0.2.2-rc.5` range; `engines.dsh`: `>=0.2.2-rc.5 <0.3.0`), hosts still on `0.3.0-rc.2` can continue using `#v0.1.2` (targets `^0.3.0-rc.2`), `0.3.0-rc.3` hosts can use `#v0.1.3`, and `0.3.0-rc.4` hosts can use `#v0.1.4`. After upgrading the host to `0.3.0-rc.5+`, install this `0.1.5` version.
 
 For local development, point `file:` at the checkout:
 
@@ -158,6 +166,14 @@ It also registers:
 OpenCode, Qoder CLI, MiMo Code, CodeBuddy Code, Kimi Code, MiniMax Code.
 
 See [`adapters/README.md`](adapters/README.md) for adaptation notes and [`adapters/agents.json`](adapters/agents.json) for preset data.
+
+### Adapted agents: versions and one-click upgrade
+
+The "Adapted agents" list at the bottom of the configuration page shows every preset with a version command, reads the installed CLI version and can upgrade each one in place:
+
+- The version comes from the CLI's `--version` output. A target row additionally shows `agentInfo.version` from the ACP `initialize` response (optional in the protocol; when an agent omits it, such as CodeBuddy, the CLI version shown in the list is still available).
+- **Upgrade** runs the agent's own update command (command table in [`adapters/README.md`](adapters/README.md)) directly in the Host process. Buttons are disabled while an upgrade runs; the result shows the exit code and stdout/stderr tails, then reloads the version.
+- An agent that is not installed is labelled "Not installed" and cannot be upgraded. The upgrade endpoint accepts only a known preset `id` and executes the command from preset data, never a command supplied by the browser. Failures and timeouts are reported explicitly.
 
 ### Online adapter updates
 
