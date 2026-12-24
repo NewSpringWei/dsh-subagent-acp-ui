@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.1.5（2026-12-24）
+
+版本跟随：适配 DSH `0.3.0-rc.5`（最新 rc），对应上游标签 `dsh-v0.3.0-rc.5` / 提交 `42235f1263`（2026-12-23；npm `@deepseek-ai/dsh` 的 `next` 分发标签同为 `0.3.0-rc.5`）。相对 rc.4 同步点 `9e7a095561` 快进 7 个提交。本次仅做宿主新版本适配、未新增功能，由上一版本 `0.1.4` 递增为 `0.1.5`。
+
+### 变更
+
+- 版本闸门：`engines.dsh` 与 `dsh.compatibility.dsh` 升级为 `^0.3.0-rc.5`；6 个 `@deepseek-ai/dsh-*` peer 依赖同步为 `^0.3.0-rc.5`；`dependencies.@deepseek-ai/dsh-subagent-acp` 升级到 `0.3.0-rc.5`。
+- `@deepseek-ai/cordis`（`~4.2.0` 区间接受 rc.5 依赖要求的 `4.2.1`）、`@deepseek-ai/schemastery`（`>=3.18.0 <4`）、`@agentclientprotocol/sdk`（`1.4.0`）与 `engines.node`（`^24.22.3 || >=26.13.1`）保持不变；`lib/index.js`、`lib/probe.js`、`lib/model-args.js`、`lib/targets-tool.js` 业务代码未改。
+- 配置页「兼容性」区的「插件验证版本」显示更新为 `dsh 0.3.0-rc.5`（`lib/client.js` 仅此一字面量变化）。
+- `pnpm-lock.yaml` 重新解析到 rc.5：直接依赖与全部传递 `dsh-*` 包均为 `0.3.0-rc.5`、无 rc.4 残留；`@deepseek-ai/cordis` 随 rc.5 依赖解析为 `4.2.1`。`pnpm-workspace.yaml` 的 `minimumReleaseAgeExclude` 无需追加（rc.5 包已过最小发布龄，pnpm 未报策略拦截；保留既往条目）。
+- 中英文 README 更新安装示例（`#v0.1.5`）与兼容性说明。
+
+### 兼容性
+
+- 对照 `dsh-v0.3.0-rc.4..dsh-v0.3.0-rc.5`（7 个提交）：主要改动为版本号批量提升、pwsh 允许省略 description（修复 #10791）、ui-tool 背景任务结果卡片文案、webworker-runtime 快照/fixture 与相关测试。插件使用的 `dsh-subagent-acp`、`dsh-subagent`、`dsh-tool-subagent`、`dsh-session`、`dsh-tools`、`dsh-timeout`、`dsh-brand`、`dsh-acp` 与 6 个客户端 UI/槽位包均仅 `package.json` 版本号变化；`vendor/cordis` 与 `vendor/schemastery` 无变化；ACP SDK 仍为 `1.4.0`；`docs/upgrade-guide` 未新增 rc.4→rc.5 指南。
+- 本版本仅面向 DSH `^0.3.0-rc.5`。`0.3.0-rc.4` 宿主继续使用 `#v0.1.4`；`0.3.0-rc.3` 使用 `#v0.1.3`；`0.3.0-rc.2` 使用 `#v0.1.2`；DSH `0.2.x` 使用 `#v0.1.1`。
+
+### 验证
+
+- 静态：5 个 `lib/*.js` 全部通过 `node --check`；包版本 `0.1.5`、版本闸门/peer/运行时依赖与兼容卡字面量均为 rc.5；`pnpm install --frozen-lockfile` 通过；`node_modules` 与锁文件中所有 `dsh-*` 均为 `0.3.0-rc.5`（138 个实装副本），`@agentclientprotocol/sdk` 为 `1.4.0`，`@deepseek-ai/cordis` 为 `4.2.1`。
+- 实机（npm 发布的 `@deepseek-ai/dsh@0.3.0-rc.5`，隔离 `DSH_HOME=.tmp-test/rc5acpui-smoke/home`，独立 profile `rc5acpui`，Windows，Node v24.23.0，Chromium 159 headless/CDP）：`--dump-config` exit 0、stderr 0 字节，包含已启用的 `subagent-acp-ui` 段（最终 `targets: []`，两个入口开关 `true`），启动 stderr 为空；真实 Web GUI **26/26 通过**（boot 版本 rc.5、侧栏/主页面/设置导航、已安装插件卡片进入详情、`plugins.bundle.config` 与 `plugins.detail.section` 兼容卡显示 `dsh 0.3.0-rc.5`、target 删除/新增/保存/自动 probe/测试 verify、两个入口开关实时生效、DOM 与 console 卫生均通过）；HTTP 路由 **24/24**；`targets/probe` 工具级 **19/19**（均使用无密钥本地 ACP fixture，未调用真实外部模型）。
+- 发布包自检：`npm pack` 产出 `dsh-subagent-acp-ui-0.1.5.tgz`（20 个文件），包内 `package.json`、`lib/client.js` 均为 rc.5（未打 tag、未发布）。
+- 未覆盖：真实外部 ACP agent/模型（使用本地 fixture）；原生文件选择器完整选择/取消、英文界面与其他浏览器内核未另测。
+
 ## 0.1.4（2026-12-18）
 
 版本跟随：适配 DSH `0.3.0-rc.4`，对应上游尖端 `9e7a095561`（`dsh-v0.3.0-rc.4`，相对 rc.3 同步点 `d87fa15ef2` 快进 73 个提交）。本次仅做宿主新版本适配、未新增功能，由上一版本 `0.1.3` 递增为 `0.1.4`。

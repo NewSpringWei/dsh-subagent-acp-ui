@@ -8,7 +8,7 @@ DeepSeek Harness 的 ACP 子智能体体验层：基于官方 [`@deepseek-ai/dsh
 
 ```powershell
 # 锁定版本（推荐）
-dsh plugin --profile <profile> add github:NewSpringWei/dsh-subagent-acp-ui#v0.1.4
+dsh plugin --profile <profile> add github:NewSpringWei/dsh-subagent-acp-ui#v0.1.5
 
 # 或跟随 main
 dsh plugin --profile <profile> add github:NewSpringWei/dsh-subagent-acp-ui
@@ -16,7 +16,7 @@ dsh plugin --profile <profile> add github:NewSpringWei/dsh-subagent-acp-ui
 
 装好后重启实例，在「插件 → ACP 子智能体」里配置目标。
 
-> **兼容性**：`0.1.4` 要求 DSH `^0.3.0-rc.4`（见 `engines.dsh`；6 个 `@deepseek-ai/dsh-*` peer 依赖与 `dsh.compatibility.dsh` 同为 `^0.3.0-rc.4`，运行时依赖 `@deepseek-ai/dsh-subagent-acp` 固定 `0.3.0-rc.4`）。本次 `0.1.4` 仅为适配 DSH 新版本、未新增功能。仍在 DSH `0.2.x` 的宿主可继续使用 `#v0.1.1`（面向 DSH `0.2.2-rc.5` 区间，`engines.dsh` 为 `>=0.2.2-rc.5 <0.3.0`）；仍在 `0.3.0-rc.2` 的宿主可继续使用 `#v0.1.2`（面向 `^0.3.0-rc.2`）；仍在 `0.3.0-rc.3` 的宿主可继续使用 `#v0.1.3`。宿主升级到 `0.3.0-rc.4+` 后请安装本版本 `0.1.4`。
+> **兼容性**：`0.1.5` 要求 DSH `^0.3.0-rc.5`（见 `engines.dsh`；6 个 `@deepseek-ai/dsh-*` peer 依赖与 `dsh.compatibility.dsh` 同为 `^0.3.0-rc.5`，运行时依赖 `@deepseek-ai/dsh-subagent-acp` 固定 `0.3.0-rc.5`）。本次 `0.1.5` 仅为适配 DSH 新版本、未新增功能。仍在 DSH `0.2.x` 的宿主可继续使用 `#v0.1.1`（面向 DSH `0.2.2-rc.5` 区间，`engines.dsh` 为 `>=0.2.2-rc.5 <0.3.0`）；仍在 `0.3.0-rc.2` 的宿主可继续使用 `#v0.1.2`（面向 `^0.3.0-rc.2`）；`0.3.0-rc.3` 使用 `#v0.1.3`；`0.3.0-rc.4` 使用 `#v0.1.4`。宿主升级到 `0.3.0-rc.5+` 后请安装本版本 `0.1.5`。
 
 本地开发时用 `file:` 指向 checkout：
 
@@ -101,7 +101,7 @@ It does **not** implement any ACP client: each target mounts one official provid
 
 ```powershell
 # pinned version (recommended)
-dsh plugin --profile <profile> add github:NewSpringWei/dsh-subagent-acp-ui#v0.1.4
+dsh plugin --profile <profile> add github:NewSpringWei/dsh-subagent-acp-ui#v0.1.5
 
 # or follow main
 dsh plugin --profile <profile> add github:NewSpringWei/dsh-subagent-acp-ui
@@ -109,7 +109,7 @@ dsh plugin --profile <profile> add github:NewSpringWei/dsh-subagent-acp-ui
 
 Restart the instance after installing, then configure targets under "Plugins → ACP Subagents".
 
-> **Compatibility**: `0.1.4` requires DSH `^0.3.0-rc.4` (`engines.dsh`; the six `@deepseek-ai/dsh-*` peer dependencies and `dsh.compatibility.dsh` are `^0.3.0-rc.4` as well, and the runtime dependency `@deepseek-ai/dsh-subagent-acp` is pinned to `0.3.0-rc.4`). This `0.1.4` release is only a compatibility adaptation for the new DSH version, with no new features. Hosts still on DSH `0.2.x` can continue using `#v0.1.1` (targets the DSH `0.2.2-rc.5` range; `engines.dsh`: `>=0.2.2-rc.5 <0.3.0`), hosts still on `0.3.0-rc.2` can continue using `#v0.1.2` (targets `^0.3.0-rc.2`), and hosts still on `0.3.0-rc.3` can continue using `#v0.1.3`. After upgrading the host to `0.3.0-rc.4+`, install this `0.1.4` version.
+> **Compatibility**: `0.1.5` requires DSH `^0.3.0-rc.5` (`engines.dsh`; the six `@deepseek-ai/dsh-*` peer dependencies and `dsh.compatibility.dsh` are `^0.3.0-rc.5` as well, and the runtime dependency `@deepseek-ai/dsh-subagent-acp` is pinned to `0.3.0-rc.5`). This `0.1.5` release is only a compatibility adaptation for the new DSH version, with no new features. Hosts still on DSH `0.2.x` can continue using `#v0.1.1` (targets the DSH `0.2.2-rc.5` range; `engines.dsh`: `>=0.2.2-rc.5 <0.3.0`), hosts still on `0.3.0-rc.2` can continue using `#v0.1.2` (targets `^0.3.0-rc.2`), `0.3.0-rc.3` hosts can use `#v0.1.3`, and `0.3.0-rc.4` hosts can use `#v0.1.4`. After upgrading the host to `0.3.0-rc.5+`, install this `0.1.5` version.
 
 For local development, point `file:` at the checkout:
 
