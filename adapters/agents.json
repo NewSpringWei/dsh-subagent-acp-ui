@@ -97,9 +97,23 @@
       "homepage": "https://agent.minimax.cn/docs/cli/integrations",
       "install": "npm",
       "installLabel": "npm 全局安装（Node.js 环境）",
-      "installNote": "shim 是 node 脚本形式（cli.js），需 cmd /c 启动。",
+      "installNote": "shim 是 node 脚本形式（cli.js），需 cmd /c 启动。`mcode update` 在无 TTY 时只打印 npm 命令而不安装，因此升级预设使用它打印的 npm 全局安装命令。",
       "versionCommand": { "command": "cmd", "args": ["/c", "mcode", "--version"] },
-      "upgradeCommand": { "command": "cmd", "args": ["/c", "mcode", "update"] },
+      "upgradeCommand": {
+        "command": "cmd",
+        "args": [
+          "/c",
+          "npm",
+          "install",
+          "--global",
+          "@minimax-ai/code@latest",
+          "--ignore-scripts=false",
+          "--include=optional",
+          "--allow-scripts=@minimax-ai/code,better-sqlite3",
+          "--registry",
+          "https://registry.npmjs.org/"
+        ]
+      },
       "summary": "握手、模型列表与真实调用链路已验证。",
       "status": "verified",
       "verifiedAt": "2026-10-26",

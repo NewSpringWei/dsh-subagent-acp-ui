@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.5（2026-12-24）
+## 0.1.5（2026-12-24，2026-12-25 实机升级修订）
 
 版本跟随：适配 DSH `0.3.0-rc.5`（最新 rc），对应上游标签 `dsh-v0.3.0-rc.5` / 提交 `42235f1263`（2026-12-23；npm `@deepseek-ai/dsh` 的 `next` 分发标签同为 `0.3.0-rc.5`）。相对 rc.4 同步点 `9e7a095561` 快进 7 个提交。本版本同时新增已适配 Agent 的实时版本检测与一键升级，由上一版本 `0.1.4` 递增为 `0.1.5`。
 
@@ -15,8 +15,8 @@
 ### 新增：已适配 Agent 的版本检测与一键升级
 
 - 配置页（插件详情、侧边栏主页面、设置导航均同一页面）新增「已适配 Agent」清单：列出 6 个内置预设及在线清单中带 `versionCommand` 的预设，读取本机 CLI 的 `--version` 版本，显示版本/未安装/读取失败，并提供「刷新版本」。
-- `adapters/agents.json` 为六个预设补上 `versionCommand` 与 `upgradeCommand`：OpenCode `opencode upgrade`、Qoder CLI `qoderclicn update`、MiMo Code `mimo upgrade`、CodeBuddy Code `cmd /c codebuddy update`、Kimi Code `kimi upgrade --yes`、MiniMax Code `cmd /c mcode update`；版本命令与说明见 `adapters/README.md`。每行「升级」按钮调用对应 agent 自带的更新命令。
-- 一键升级走 `POST /acp-ui-agent-upgrade`：只接受预设 `id` 并从预设数据取指令（不接受浏览器提供的命令）；不经 shell、stdin 关闭、300 秒超时杀进程树；全局同时只跑一个升级；返回升级前后版本、退出码、stdout/stderr 尾部；页面成功/失败弹窗展示输出并自动刷新版本、对目标行重新握手。失败与超时明确报错。
+- `adapters/agents.json` 为六个预设补上 `versionCommand` 与 `upgradeCommand`：OpenCode `opencode upgrade`、Qoder CLI `qoderclicn update`、MiMo Code `mimo upgrade`、CodeBuddy Code `cmd /c codebuddy update`、Kimi Code `kimi upgrade --yes`、MiniMax Code 使用 `mcode update` 在无 TTY 时打印的 npm 全局安装命令（`cmd /c npm install --global @minimax-ai/code@latest ...`，详细参数与原因见 `adapters/README.md`）；每行「升级」按钮调用对应更新命令。实机发现 `mcode update` 在没有交互终端时只提示手动命令并退出 0，并不会安装。
+- 一键升级走 `POST /acp-ui-agent-upgrade`：只接受预设 `id` 并从预设数据取指令（不接受浏览器提供的命令）；不经 shell、stdin 关闭、300 秒超时杀进程树；全局同时只跑一个升级；返回升级前后版本、退出码、stdout/stderr 尾部；页面成功/失败弹窗展示输出并自动刷新版本、对目标行重新握手。失败与超时明确报错。升级命令退出 0 但版本未变化且输出提示需要交互终端时，不再按成功后「可能已是最新」提示，而是返回 `ok: false` 说明升级未执行并请查看输出。
 - ACP 握手结果新增 `agentInfo`（`initialize` 响应里的 name/title/version，可选字段）：`/acp-ui-test` 返回、目标行显示 `v<版本>`、`acp_targets test` 的 probe/verify 成功文本带「版本」。不回报 `agentInfo` 的 agent（如 CodeBuddy）在已适配清单仍由 CLI 命令读到版本。
 - 在线预设与内置预设改为按 `id` **逐字段合并**：旧缓存的条目缺少新字段时不会抹掉内置的 `versionCommand`/`upgradeCommand`。
 - 新增 `GET /acp-ui-agent-status`（读取全部已适配 Agent 版本）与 `POST /acp-ui-agent-upgrade`（升级）两个路由，沿用 webserver 默认鉴权/同源校验，错误方法返回 405。
@@ -29,8 +29,9 @@
 ### 验证
 
 - 静态：6 个 `lib/*.js`（含新增 `agent-maintenance.js`）全部通过 `node --check`；包版本 `0.1.5`、版本闸门/peer/运行时依赖与兼容卡字面量均为 rc.5；`pnpm install --frozen-lockfile` 通过；`node_modules` 与锁文件中所有 `dsh-*` 均为 `0.3.0-rc.5`（138 个实装副本），`@agentclientprotocol/sdk` 为 `1.4.0`，`@deepseek-ai/cordis` 为 `4.2.1`。
-- 实机（npm 发布的 `@deepseek-ai/dsh@0.3.0-rc.5`，隔离 `DSH_HOME=.tmp-test/acpui-015-feature-smoke/home`，独立 profile `acpuifeature`，Windows，Node v24.23.0，Chromium 159 headless/CDP）：既有适配回归 Web GUI **26/26**（新增断言：目标行经 ACP `agentInfo` 显示 `v9.9.9`）、适配清单与一键升级浏览器流程 **14/14**（6 个内置 agent 实时版本 + fixture 成功/失败升级、自动刷新、输出弹窗、刷新按钮、console 卫生）、HTTP 路由 **37/37**（新增端点鉴权/跨站/405/未知 id/成功/失败）、`targets/probe` 工具级 **19/19**（probe/verify 成功文本带 ACP 版本）；维护命令单元 **8/8**（成功/失败/超时/未安装/解析），真实六个 CLI 版本 **6/6**：OpenCode 2.6.7、Qoder CLI 1.1.78、MiMo Code 0.1.15、CodeBuddy Code 2.176.0、Kimi Code 2.4.0、MiniMax Code 0.8.4。升级命令的真实执行只使用虚构 fixture（真实 CLI 仅验证版本命令与升级命令 help），未实际升级本机安装。
-- 发布包自检：`npm pack` 产出 `dsh-subagent-acp-ui-0.1.5.tgz`（20 个文件），包内 `package.json`、`lib/client.js` 均为 rc.5（未打 tag、未发布）。
+- 实机（npm 发布的 `@deepseek-ai/dsh@0.3.0-rc.5`，隔离 `DSH_HOME=.tmp-test/acpui-015-feature-smoke/home`，独立 profile `acpuifeature`，Windows，Node v24.23.0，Chromium 159 headless/CDP）：既有适配回归 Web GUI **26/26**（新增断言：目标行经 ACP `agentInfo` 显示 `v9.9.9`）、适配清单与一键升级浏览器流程 **14/14**（6 个内置 agent 实时版本 + fixture 成功/失败升级、自动刷新、输出弹窗、刷新按钮、console 卫生）、HTTP 路由 **37/37**（新增端点鉴权/跨站/405/未知 id/成功/失败）、`targets/probe` 工具级 **19/19**（probe/verify 成功文本带 ACP 版本）；维护命令单元 **9/9**（成功/失败/超时/未安装/解析/无 TTY 未执行），首次真实六个 CLI 版本 **6/6**：OpenCode 2.6.7、Qoder CLI 1.1.78、MiMo Code 0.1.15、CodeBuddy Code 2.176.0、Kimi Code 2.4.0、MiniMax Code 0.8.4。
+- **真实升级（2026-12-25）**：通过 0.1.5 插件的 `POST /acp-ui-agent-upgrade`（隔离宿主、真实 HOME）依次执行六项：OpenCode 2.6.7 → 2.6.7（命令退出 0，输出 `already installed`，未变更）；Qoder CLI 1.1.78 → 1.2.5；MiMo Code 0.1.15 → 0.1.18；CodeBuddy Code 2.176.0 → 2.191.9；Kimi Code 2.4.0 → 2.11.0；MiniMax Code 首次 `mcode update` 退出 0 但版本仍 0.8.4 并提示需交互终端，改用预设的 npm 命令重试后 0.8.4 → 0.9.2。升级后插件状态接口与六个 CLI `--version` 全部 6/6 一致。证据在 `.tmp-test/acpui-015-real-upgrade/`。
+- 发布包自检：`npm pack` 产出 `dsh-subagent-acp-ui-0.1.5.tgz`（21 个文件），包内 `package.json`、`lib/client.js` 均为 rc.5（未打 tag、未发布）。MiniMax 预设修正后的重打包校验见真实升级记录。
 - 未覆盖：真实外部 ACP agent/模型（使用本地 fixture）；原生文件选择器完整选择/取消、英文界面与其他浏览器内核未另测。
 
 ## 0.1.4（2026-12-18）

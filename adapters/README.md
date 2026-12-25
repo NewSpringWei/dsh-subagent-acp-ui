@@ -27,7 +27,7 @@
 | MiMo Code | `mimo --version` | `mimo upgrade` | 自带升级器 |
 | CodeBuddy Code | `cmd /c codebuddy --version` | `cmd /c codebuddy update` | ACP `initialize` 不回传 `agentInfo`，版本走 CLI 回退；npm shim 经 `cmd /c` |
 | Kimi Code | `kimi --version` | `kimi upgrade --yes` | `--yes` 跳过确认，供无交互的管理页调用 |
-| MiniMax Code | `cmd /c mcode --version` | `cmd /c mcode update` | ACP 版本走 `agentInfo`，清单版本走 CLI；npm shim 经 `cmd /c` |
+| MiniMax Code | `cmd /c mcode --version` | `cmd /c npm install --global @minimax-ai/code@latest --ignore-scripts=false --include=optional --allow-scripts=@minimax-ai/code,better-sqlite3 --registry https://registry.npmjs.org/` | `mcode update` 在无 TTY 时只打印 npm 命令而不安装，故使用它给出的 npm 全局安装命令（`@latest`，具体参数来自 0.8.4 的提示）；npm shim 经 `cmd /c` |
 
 - `versionCommand` 是清单读取本机安装版本的命令；目标行上的版本另取自 ACP 握手 `initialize` 的 `agentInfo.version`，该字段协议可选。
 - 版本输出支持 `opencode v2.6.7`、纯 `1.1.78` 等格式，取其中第一个 SemVer；没有 SemVer 时退回第一行文本。未安装（ENOENT）显示「未安装」，命令失败/超时/读不出都显示「版本读取失败」。
