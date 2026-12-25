@@ -14,7 +14,9 @@
 
 ### 新增：已适配 Agent 的版本检测与一键升级
 
-- 配置页（插件详情、侧边栏主页面、设置导航均同一页面）新增「已适配 Agent」清单：列出 6 个内置预设及在线清单中带 `versionCommand` 的预设，读取本机 CLI 的 `--version` 版本，显示版本/未安装/读取失败，并提供「刷新版本」。
+- 配置页（插件详情、侧边栏主页面、设置导航均同一页面）的 **ACP 子智能体列表面板**内嵌「已适配 Agent」检测区（不再另占一个独立大面板）：只列出本机已安装的已适配预设（6 个内置预设及在线清单中带 `versionCommand` 的预设），读取本机 CLI 的 `--version` 版本并提供「重新检测」；未安装的预设不显示。
+- 检测区每行按配置状态显示「添加」或「已配置」徽标，并保留「升级」：点击「添加」按该预设的启动命令、参数与环境变量**直接写入上方目标列表**，行状态立即变为「已配置」，不重复添加；添加后仍可点目标行的「修改」选择模型或调整权限。「重新检测」只刷新版本，不丢已配置关系。
+- target 的可选 `presetId` 记录直接添加时的预设来源，使 `node.exe` 等通用启动命令的在线预设也能稳定判定已配置；旧配置没有 `presetId` 时继续按启动命令识别，故已有的 OpenCode 等目标仍显示「已配置」。
 - `adapters/agents.json` 为六个预设补上 `versionCommand` 与 `upgradeCommand`：OpenCode `opencode upgrade`、Qoder CLI `qoderclicn update`、MiMo Code `mimo upgrade`、CodeBuddy Code `cmd /c codebuddy update`、Kimi Code `kimi upgrade --yes`、MiniMax Code 使用 `mcode update` 在无 TTY 时打印的 npm 全局安装命令（`cmd /c npm install --global @minimax-ai/code@latest ...`，详细参数与原因见 `adapters/README.md`）；每行「升级」按钮调用对应更新命令。实机发现 `mcode update` 在没有交互终端时只提示手动命令并退出 0，并不会安装。
 - 一键升级走 `POST /acp-ui-agent-upgrade`：只接受预设 `id` 并从预设数据取指令（不接受浏览器提供的命令）；不经 shell、stdin 关闭、300 秒超时杀进程树；全局同时只跑一个升级；返回升级前后版本、退出码、stdout/stderr 尾部；页面成功/失败弹窗展示输出并自动刷新版本、对目标行重新握手。失败与超时明确报错。升级命令退出 0 但版本未变化且输出提示需要交互终端时，不再按成功后「可能已是最新」提示，而是返回 `ok: false` 说明升级未执行并请查看输出。
 - ACP 握手结果新增 `agentInfo`（`initialize` 响应里的 name/title/version，可选字段）：`/acp-ui-test` 返回、目标行显示 `v<版本>`、`acp_targets test` 的 probe/verify 成功文本带「版本」。不回报 `agentInfo` 的 agent（如 CodeBuddy）在已适配清单仍由 CLI 命令读到版本。
@@ -29,7 +31,8 @@
 ### 验证
 
 - 静态：6 个 `lib/*.js`（含新增 `agent-maintenance.js`）全部通过 `node --check`；包版本 `0.1.5`、版本闸门/peer/运行时依赖与兼容卡字面量均为 rc.5；`pnpm install --frozen-lockfile` 通过；`node_modules` 与锁文件中所有 `dsh-*` 均为 `0.3.0-rc.5`（138 个实装副本），`@agentclientprotocol/sdk` 为 `1.4.0`，`@deepseek-ai/cordis` 为 `4.2.1`。
-- 实机（npm 发布的 `@deepseek-ai/dsh@0.3.0-rc.5`，隔离 `DSH_HOME=.tmp-test/acpui-015-feature-smoke/home`，独立 profile `acpuifeature`，Windows，Node v24.23.0，Chromium 159 headless/CDP）：既有适配回归 Web GUI **26/26**（新增断言：目标行经 ACP `agentInfo` 显示 `v9.9.9`）、适配清单与一键升级浏览器流程 **14/14**（6 个内置 agent 实时版本 + fixture 成功/失败升级、自动刷新、输出弹窗、刷新按钮、console 卫生）、HTTP 路由 **37/37**（新增端点鉴权/跨站/405/未知 id/成功/失败）、`targets/probe` 工具级 **19/19**（probe/verify 成功文本带 ACP 版本）；维护命令单元 **9/9**（成功/失败/超时/未安装/解析/无 TTY 未执行），首次真实六个 CLI 版本 **6/6**：OpenCode 2.6.7、Qoder CLI 1.1.78、MiMo Code 0.1.15、CodeBuddy Code 2.176.0、Kimi Code 2.4.0、MiniMax Code 0.8.4。
+- 实机（npm 发布的 `@deepseek-ai/dsh@0.3.0-rc.5`，隔离 `DSH_HOME=.tmp-test/acpui-015-feature-smoke/home`，独立 profile `acpuifeature`，Windows，Node v24.23.0，Chromium 159 headless/CDP）：界面整合前的适配回归 Web GUI **26/26**、旧清单与 fixture 一键升级流程 **14/14**、HTTP 路由 **37/37**、`targets/probe` 工具级 **19/19**；维护命令单元 **9/9**（成功/失败/超时/未安装/解析/无 TTY 未执行），首次真实六个 CLI 版本 **6/6**：OpenCode 2.6.7、Qoder CLI 1.1.78、MiMo Code 0.1.15、CodeBuddy Code 2.176.0、Kimi Code 2.4.0、MiniMax Code 0.8.4。
+- **最终界面验证（2026-12-25，整合列表后）**：隔离 rc.5 的浏览器 journey **14/14**——列表面板只有一个外框、检测区内嵌为直接子区、只显示 8 个已安装项（6 个本机真实 CLI + 2 个 fixture，未安装的 fixture-missing 被隐藏）、均为待添加、点击「添加」后 fixture-agent 立即出现在上方目标列表且 fixture 行转为「已配置」、落盘后刷新仍保持、已配置项仍可升级（fixture 1.0.0 → 1.1.0 且状态不变）、「重新检测」后状态保持、无 React/DOM/console 异常；另验证去掉 `presetId` 的旧 OpenCode 目标仍被识别为「已配置」。证据在 `.tmp-test/acpui-015-redesign/logs/`。
 - **真实升级（2026-12-25）**：通过 0.1.5 插件的 `POST /acp-ui-agent-upgrade`（隔离宿主、真实 HOME）依次执行六项：OpenCode 2.6.7 → 2.6.7（命令退出 0，输出 `already installed`，未变更）；Qoder CLI 1.1.78 → 1.2.5；MiMo Code 0.1.15 → 0.1.18；CodeBuddy Code 2.176.0 → 2.191.9；Kimi Code 2.4.0 → 2.11.0；MiniMax Code 首次 `mcode update` 退出 0 但版本仍 0.8.4 并提示需交互终端，改用预设的 npm 命令重试后 0.8.4 → 0.9.2。升级后插件状态接口与六个 CLI `--version` 全部 6/6 一致。证据在 `.tmp-test/acpui-015-real-upgrade/`。
 - 发布包自检：`npm pack` 产出 `dsh-subagent-acp-ui-0.1.5.tgz`（21 个文件），包内 `package.json`、`lib/client.js` 均为 rc.5。MiniMax 预设修正后的重打包校验见真实升级记录。
 - 未覆盖：真实外部 ACP agent/模型（使用本地 fixture）；原生文件选择器完整选择/取消、英文界面与其他浏览器内核未另测。

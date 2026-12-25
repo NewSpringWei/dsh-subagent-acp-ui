@@ -66,13 +66,14 @@ OpenCode、Qoder CLI、MiMo Code、CodeBuddy Code、Kimi Code、MiniMax Code。
 
 适配记录见 [`adapters/README.md`](adapters/README.md)，预设数据在 [`adapters/agents.json`](adapters/agents.json)。
 
-## 已适配 Agent：版本与一键升级
+## 已适配 Agent：本机检测、直接添加与一键升级
 
-配置页底部的「已适配 Agent」清单列出所有带版本命令的预设，读取本机安装的 CLI 版本，并可为每项一键升级：
+「已适配 Agent」检测区内嵌在 ACP 子智能体列表面板中，不单独占用一个大面板。它只列出本机已安装的已适配预设（6 个内置预设及在线清单中带 `versionCommand` 的预设），读取实时 CLI 版本，并提供直接添加与升级入口：
 
-- 版本优先来自 CLI 的 `--version`；目标行上的版本来自 ACP 握手 `initialize` 响应的 `agentInfo.version`（协议可选，未回传时以清单里的 CLI 版本为准，例如 CodeBuddy）。
-- 「升级」调用该 agent 自带的更新命令（命令表见 [`adapters/README.md`](adapters/README.md)），在宿主进程中直接执行。运行期间清单按钮禁用，完成后展示退出码、stdout/stderr 尾部并自动刷新版本。
-- 未安装的 agent 显示「未安装」且不能升级；升级接口只接受清单中的已知 `id` 对应命令，不接受浏览器传入的命令。命令失败或超时会明确提示。
+- 未配置的行显示「添加」：按该预设的启动命令、参数与环境变量直接创建目标并更新到上方目标列表，同时把该行标为「已配置」。已配置项不会重复添加；添加后仍可点「修改」选择模型、调整权限等。旧目标即使没有 `presetId`，也继续通过启动命令识别所属预设。
+- 目标行的版本来自 ACP 握手 `initialize` 响应的 `agentInfo.version`（协议可选；未回传时可用检测区的 CLI 版本，例如 CodeBuddy）。检测区的版本来自 CLI 的 `--version`。
+- 「升级」调用该 agent 的更新命令（命令表见 [`adapters/README.md`](adapters/README.md)），在宿主进程中直接执行。运行期间按钮禁用，完成后展示退出码、stdout/stderr 尾部并自动刷新版本与目标行。
+- 未安装的预设不会出现在检测区，「重新检测」会重新扫描；升级接口只接受清单中的已知 `id` 对应命令，不接受浏览器传入的命令。命令失败、超时或更新器需要交互终端时会明确提示。
 
 ## 适配清单在线更新
 
@@ -167,13 +168,14 @@ OpenCode, Qoder CLI, MiMo Code, CodeBuddy Code, Kimi Code, MiniMax Code.
 
 See [`adapters/README.md`](adapters/README.md) for adaptation notes and [`adapters/agents.json`](adapters/agents.json) for preset data.
 
-### Adapted agents: versions and one-click upgrade
+### Adapted agents: local detection, direct add, and one-click upgrade
 
-The "Adapted agents" list at the bottom of the configuration page shows every preset with a version command, reads the installed CLI version and can upgrade each one in place:
+The "Adapted agents" discovery area is embedded in the ACP subagents list panel rather than occupying a separate large panel. It lists only adapted presets installed on this machine (the six built-in presets plus online entries that declare a version command), reads their live CLI versions, and provides direct add and upgrade actions:
 
-- The version comes from the CLI's `--version` output. A target row additionally shows `agentInfo.version` from the ACP `initialize` response (optional in the protocol; when an agent omits it, such as CodeBuddy, the CLI version shown in the list is still available).
-- **Upgrade** runs the agent's own update command (command table in [`adapters/README.md`](adapters/README.md)) directly in the Host process. Buttons are disabled while an upgrade runs; the result shows the exit code and stdout/stderr tails, then reloads the version.
-- An agent that is not installed is labelled "Not installed" and cannot be upgraded. The upgrade endpoint accepts only a known preset `id` and executes the command from preset data, never a command supplied by the browser. Failures and timeouts are reported explicitly.
+- An unconfigured row offers **Add**: it creates the target from the preset's launch command, arguments and environment, adds it to the configured list above, and marks the row **Configured**. Configured entries are not added twice. The new target can still be edited for model, permission and other options. Older targets without a `presetId` are still recognized as configured through their launch command.
+- A target row shows `agentInfo.version` from the ACP `initialize` response (optional in the protocol; CodeBuddy is covered by the CLI version in the discovery area). The discovery area gets its version from the CLI's `--version` output.
+- **Upgrade** runs the agent's own update command (command table in [`adapters/README.md`](adapters/README.md)) directly in the Host process. Buttons are disabled while an upgrade runs; the result shows the exit code and stdout/stderr tails, then reloads the version and re-probes the target.
+- Presets that are not installed do not appear in the discovery area; **Rescan** detects them again. The upgrade endpoint accepts only a known preset `id` and executes the command from preset data, never a command supplied by the browser. Failures, timeouts, and updaters that require an interactive terminal are reported explicitly.
 
 ### Online adapter updates
 
