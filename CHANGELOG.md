@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.5（2026-12-24，2026-12-25 实机升级修订）
+## 0.1.5（2026-12-25）
 
 版本跟随：适配 DSH `0.3.0-rc.5`（最新 rc），对应上游标签 `dsh-v0.3.0-rc.5` / 提交 `42235f1263`（2026-12-23；npm `@deepseek-ai/dsh` 的 `next` 分发标签同为 `0.3.0-rc.5`）。相对 rc.4 同步点 `9e7a095561` 快进 7 个提交。本版本同时新增已适配 Agent 的实时版本检测与一键升级，由上一版本 `0.1.4` 递增为 `0.1.5`。
 
@@ -31,7 +31,7 @@
 - 静态：6 个 `lib/*.js`（含新增 `agent-maintenance.js`）全部通过 `node --check`；包版本 `0.1.5`、版本闸门/peer/运行时依赖与兼容卡字面量均为 rc.5；`pnpm install --frozen-lockfile` 通过；`node_modules` 与锁文件中所有 `dsh-*` 均为 `0.3.0-rc.5`（138 个实装副本），`@agentclientprotocol/sdk` 为 `1.4.0`，`@deepseek-ai/cordis` 为 `4.2.1`。
 - 实机（npm 发布的 `@deepseek-ai/dsh@0.3.0-rc.5`，隔离 `DSH_HOME=.tmp-test/acpui-015-feature-smoke/home`，独立 profile `acpuifeature`，Windows，Node v24.23.0，Chromium 159 headless/CDP）：既有适配回归 Web GUI **26/26**（新增断言：目标行经 ACP `agentInfo` 显示 `v9.9.9`）、适配清单与一键升级浏览器流程 **14/14**（6 个内置 agent 实时版本 + fixture 成功/失败升级、自动刷新、输出弹窗、刷新按钮、console 卫生）、HTTP 路由 **37/37**（新增端点鉴权/跨站/405/未知 id/成功/失败）、`targets/probe` 工具级 **19/19**（probe/verify 成功文本带 ACP 版本）；维护命令单元 **9/9**（成功/失败/超时/未安装/解析/无 TTY 未执行），首次真实六个 CLI 版本 **6/6**：OpenCode 2.6.7、Qoder CLI 1.1.78、MiMo Code 0.1.15、CodeBuddy Code 2.176.0、Kimi Code 2.4.0、MiniMax Code 0.8.4。
 - **真实升级（2026-12-25）**：通过 0.1.5 插件的 `POST /acp-ui-agent-upgrade`（隔离宿主、真实 HOME）依次执行六项：OpenCode 2.6.7 → 2.6.7（命令退出 0，输出 `already installed`，未变更）；Qoder CLI 1.1.78 → 1.2.5；MiMo Code 0.1.15 → 0.1.18；CodeBuddy Code 2.176.0 → 2.191.9；Kimi Code 2.4.0 → 2.11.0；MiniMax Code 首次 `mcode update` 退出 0 但版本仍 0.8.4 并提示需交互终端，改用预设的 npm 命令重试后 0.8.4 → 0.9.2。升级后插件状态接口与六个 CLI `--version` 全部 6/6 一致。证据在 `.tmp-test/acpui-015-real-upgrade/`。
-- 发布包自检：`npm pack` 产出 `dsh-subagent-acp-ui-0.1.5.tgz`（21 个文件），包内 `package.json`、`lib/client.js` 均为 rc.5（未打 tag、未发布）。MiniMax 预设修正后的重打包校验见真实升级记录。
+- 发布包自检：`npm pack` 产出 `dsh-subagent-acp-ui-0.1.5.tgz`（21 个文件），包内 `package.json`、`lib/client.js` 均为 rc.5。MiniMax 预设修正后的重打包校验见真实升级记录。
 - 未覆盖：真实外部 ACP agent/模型（使用本地 fixture）；原生文件选择器完整选择/取消、英文界面与其他浏览器内核未另测。
 
 ## 0.1.4（2026-12-18）
