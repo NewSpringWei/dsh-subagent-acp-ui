@@ -1,5 +1,38 @@
 # Changelog
 
+## 0.1.6（2026-12-28）
+
+版本跟随：适配 DSH `0.4.0-rc.1`（`@deepseek-ai/dsh` 的 `latest`/`next` 分发标签；本机桌面端 app.asar 同为 `0.4.0-rc.1`），对应宿主提交 `a27af8b272`（2026-12-26，PR #11261）。相对 rc.5 同步点 `42235f1263` 快进 1125 个提交。本次仅做宿主新版本适配、未新增功能，由上一版本 `0.1.5` 递增为 `0.1.6`。
+
+### 变更
+
+- 版本闸门：`engines.dsh` 与 `dsh.compatibility.dsh` 升级为 `^0.4.0-rc.1`；6 个 `@deepseek-ai/dsh-*` peer 依赖同步为 `^0.4.0-rc.1`；`dependencies.@deepseek-ai/dsh-subagent-acp` 升级到 `0.4.0-rc.1`；`@agentclientprotocol/sdk` 仍固定 `1.4.0`（与官方 ACP provider 一致）。
+- `@deepseek-ai/cordis` peer 随上游升级为 `~4.3.0`；`@deepseek-ai/schemastery` 改为 `>=3.21.0 <4`；`@deepseek-ai/cosmokit`（`>=1.8.0 <2`）与 `engines.node`（`^24.22.3 || >=26.13.1`）保持不变。
+- 客户端 `inject` 迁移到 Cordis 0.4.0 的关联服务键语法：`remote.settings` → `remote:settings`（组件内的 `ctx.remote.settings` 属性访问不变）。
+- 设置导航图标改用 0.4.0 新增的 `settings.section.icon` 槽位声明式注册：`AcpIcon` 同时用于侧边栏行与设置导航行，随 `settings.section` 的注册/释放一起挂载/卸载；删除原 `patchSettingsNavIcon`（通过 DOM/MutationObserver 改写设置导航图标）及 `NAV_ICON_SYMBOL` / `DEFAULT_NAV_SYMBOL` / `NAV_ICON_RESTORE`。
+- 配置页「兼容性」区的「插件验证版本」显示更新为 `dsh 0.4.0-rc.1`。
+- `pnpm-lock.yaml` 重新解析到 `0.4.0-rc.1`：直接依赖与传递 `dsh-*` 包均为 `0.4.0-rc.1`，无 `0.3.0-rc.5` 残留；`@deepseek-ai/cordis` `4.3.0`、`@deepseek-ai/schemastery` `3.21.0`、`@deepseek-ai/cosmokit` `1.8.6`。
+- 中英文 README 更新安装示例（`#v0.1.6`）与兼容性说明（保留 `#v0.1.5` 对应 `0.3.0-rc.5` 的说明）。
+
+### 兼容性
+
+- 对照 `dsh-v0.3.0-rc.5..HEAD`（1125 个提交）与上游 `docs/upgrade-guide` 的 `v0.4.0-alpha.1`、`v0.4.0-alpha.2`、`v0.4.0-alpha.3` 条目：唯一直接涉及的指南是 `cordis-associate-colon`（`remote.<namespace>` → `remote:<namespace>`，运行时仍兼容旧 `.` 键名，但计划在后续破坏性发布移除）。其余相关条目 `cordis-event-options`、`subagent-parent-options`、`subagent-fork-step` 核查后不涉及本插件调用面（未传第三个布尔参数、未使用 `parentAgentOptionsForDelegation`、`SubagentActivationSpec` 字段未变）；`llm-type-map-declarations` 仅涉类型声明，本插件 Host/Client 均为 JS。
+- Host 业务代码无需迁移：`@deepseek-ai/dsh-subagent-acp` 的 Config（`providerName`/`command`/`args`/`permission`/`env`）与 `@deepseek-ai/dsh-tool-subagent` 的 Config（`provider`/`toolName`/`maxDepth: 'provider-managed'`）未变；`ctx.subagents.startActivation` 的 `prompt`/`parent`/`signal`/`delivery` 字段保留；`ctx.tools.register`/`defineTool`（`parameters`/`output.schema`/`render`）、`ctx.commands.register`、`ctx.skills.register`、`ctx.settings.update`、`settings/document-updated` 事件、`ctx.webServer.register`（`kind: 'exact'` + `handler`）未变。`plugins.bundle.config`（`key: PACKAGE`）与 `plugins.detail.section`（`PluginDetailProps.subject`）槽位契约仍支持；`ctx.configForms.get(...).getSnapshot()/mutate()/subscribe()` 与 `ctx.remote.settings.mutate(ns, ops, expectedRevision)` 签名保持。
+- `lib/index.js`、`lib/probe.js`、`lib/agent-maintenance.js`、`lib/targets-tool.js`、`lib/model-args.js` 未改动；仅 `lib/client.js` 有适配改动。
+- 本版本仅面向 DSH `^0.4.0-rc.1`。`0.3.0-rc.5` 宿主继续使用 `#v0.1.5`；`0.3.0-rc.4` 使用 `#v0.1.4`；`0.3.0-rc.3` 使用 `#v0.1.3`；`0.3.0-rc.2` 使用 `#v0.1.2`；DSH `0.2.x` 使用 `#v0.1.1`。
+
+### 验证
+
+- 静态：6 个 `lib/*.js` 全部通过 `node --check`；包版本 `0.1.6`，`engines.dsh`/`dsh.compatibility.dsh`/6 个 dsh peer 均为 `^0.4.0-rc.1`，运行时依赖 `@deepseek-ai/dsh-subagent-acp` 为 `0.4.0-rc.1`，兼容卡字面量为 `dsh 0.4.0-rc.1`；`pnpm install --frozen-lockfile` 通过。
+- 实机（npm 发布的 `@deepseek-ai/dsh@0.4.0-rc.1`，隔离 `DSH_HOME=.tmp-test/acpui-016-rc1/home`，独立 profile `acpui016`，Windows，Node v24.23.0，Chromium headless/CDP）：
+  - Web GUI 适配回归 **26/26**：boot `0.4.0-rc.1`；侧栏 ACP 行与图标；主面板/设置/插件详情（含 `当前 DSH 版本 0.4.0-rc.1 (ffc697b)`、`插件验证版本 dsh 0.4.0-rc.1`）渲染；浏览器同源 fetch；目标删除→添加→获取模型→verify→保存→修改；侧栏/设置入口开关实时生效并恢复；最终清理为空目标；React/DOM console 卫生通过。
+  - `settings.section.icon` 槽位专项 **6/6**：设置导航图标由 `[data-slot="settings.section.icon"]` 内本插件 `data-plugin="dsh-subagent-acp-ui"` 包装的 `<svg data-icon="dsw-icon-agent-preset-outline-medium">` 提供；关闭设置入口后 ACP 行与图标槽位项一并消失；重开后随 `settings.section` 恢复；设置页内容挂载正常；console 无异常。
+  - 整合列表与已适配 Agent 流程 **14/14**：仅显示 8 个本机已安装项（6 个真实 CLI 版本 `v2.6.7`/`v1.2.5`/`v0.1.18`/`v2.191.9`/`v2.11.0`/`v0.9.2` + 2 个 fixture）；已安装项初始为 available；点击 fixture 行的「添加」写入上方目标列表、行转 configured，并持久化到隔离 profile 的 `cordis.patch.yml`；刷新后保持；「升级」fixture 1.0.0 → 1.1.0 后仍为已配置；「重新检测」正常；console 无 React/DOM 告警。
+  - HTTP 路由 **24/24**：cookie 同源 200、无凭证 401、跨站/近似同源 403、错误方法 405；presets/refresh/test（probe、verify、未知目标）/browse 守卫；真实 `lib/probe` spawn 参数与 env 展开。
+  - `acp_targets` 工具级 **19/19**：目标增删改查、模型参数 `{model}` 展开、空模型不传 flag、probe/verify 落 fixture、错误信息、`normalizeTarget` 规范化。
+- 打包自检（未发布）：`npm pack` → `dsh-subagent-acp-ui-0.1.6.tgz`，21 个文件；解包核对 `package.json`、`lib/client.js`、`README.md`、`CHANGELOG.md` 与工作树一致，`lib/client.js` 含 `remote:settings`、`settings.section.icon`、`dsh 0.4.0-rc.1`。测试脚本位于 `.tmp-test/acpui-016-rc1/`（临时目录，不在插件仓库）。
+- 未调用真实外部 ACP agent/模型（probe/verify 使用无密钥本地 fixture；真实 CLI 仅做版本检测）；未运行宿主全量测试/构建；未推送、未发布、未更新本机 desktop profile（其仍安装已发布的 `0.1.5` tgz）。
+
 ## 0.1.5（2026-12-25）
 
 版本跟随：适配 DSH `0.3.0-rc.5`（最新 rc），对应上游标签 `dsh-v0.3.0-rc.5` / 提交 `42235f1263`（2026-12-23；npm `@deepseek-ai/dsh` 的 `next` 分发标签同为 `0.3.0-rc.5`）。相对 rc.4 同步点 `9e7a095561` 快进 7 个提交。本版本同时新增已适配 Agent 的实时版本检测与一键升级，由上一版本 `0.1.4` 递增为 `0.1.5`。
